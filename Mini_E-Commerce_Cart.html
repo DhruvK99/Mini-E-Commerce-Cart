@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Mini E-Commerce Cart</title>
+</head>
+
+<body>
+
+    <h1>Shopping Cart System</h1>
+    <hr>
+
+    <h3>1. Add Product</h3>
+    <label>Product Name:</label>
+    <input type="text" id="productName" placeholder="Item name">
+
+    <label>Price ($):</label>
+    <input type="number" id="productPrice" placeholder="0.00">
+
+    <button id="addBtn">Add to Cart</button>
+
+    <br><br>
+
+    <h3>2. Your Cart</h3>
+    <table border="1" cellpadding="8" width="100%">
+        <thead>
+            <tr>
+                <th>Index</th>
+                <th>Item Name</th>
+                <th>Price</th>
+                <th>Quantity (Change this)</th>
+                <th>Subtotal</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="cartTableBody">
+        </tbody>
+    </table>
+
+    <br>
+
+    <h3>3. Checkout</h3>
+
+    <label>Discount Code:</label>
+    <input type="text" id="discountInput" placeholder="Try: SAVE10">
+    <button id="applyDiscountBtn">Apply Code</button>
+
+    <br><br>
+
+    <table border="0">
+        <tr>
+            <td><strong>Subtotal:</strong></td>
+            <td>$<span id="subtotalDisplay">0.00</span></td>
+        </tr>
+        <tr>
+            <td><strong>Discount:</strong></td>
+            <td>$<span id="discountDisplay">0.00</span></td>
+        </tr>
+        <tr>
+            <td>
+                <h1>Total:</h1>
+            </td>
+            <td>
+                <h1>$<span id="totalDisplay">0.00</span></h1>
+            </td>
+        </tr>
+    </table>
+
+    <script>
+
+        let cart = [];
+        let discountRate = 0;
+
+
+        function addItem() {
+            const nameIn = document.getElementById('productName');
+            const priceIn = document.getElementById('productPrice');
+            const name = nameIn.value;
+            const price = parseFloat(priceIn.value);
+
+            if (name !== "" && price > 0) {
+
+                cart.push({
+                    name: name,
+                    price: price,
+                    qty: 1
+                });
+
+
+                nameIn.value = "";
+                priceIn.value = "";
+
+
+                render();
+            } else {
+                alert("Please enter a valid name and price.");
+            }
+        }
+
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            render();
+        }
+
+
+        function updateQty(index, newQty) {
+            if (newQty < 1) {
+                alert("Quantity must be at least 1");
+                render();
+                return;
+            }
+            cart[index].qty = parseInt(newQty);
+            render();
+        }
+
+
+        function applyDiscount() {
+            const code = document.getElementById('discountInput').value;
+
+            if (code === "SAVE10") {
+                discountRate = 0.10;
+                alert("10% Discount Applied");
+            } else {
+                discountRate = 0;
+                alert("Invalid Code");
+            }
+            render();
+        }
+
+
+
+        function render() {
+            const tbody = document.getElementById('cartTableBody');
+            const subDisplay = document.getElementById('subtotalDisplay');
+            const discDisplay = document.getElementById('discountDisplay');
+            const totalDisplay = document.getElementById('totalDisplay');
+
+
+            tbody.innerHTML = "";
+
+            let subtotal = 0;
+
+
+            cart.forEach((item, index) => {
+                let lineTotal = item.price * item.qty;
+                subtotal += lineTotal;
+
+                let tr = document.createElement('tr');
+
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${item.name}</td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td>
+                        <input type="number" 
+                               value="${item.qty}" 
+                               onchange="updateQty(${index}, this.value)">
+                    </td>
+                    <td>$${lineTotal.toFixed(2)}</td>
+                    <td>
+                        <button onclick="removeItem(${index})">Remove</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+
+            let discountAmount = subtotal * discountRate;
+            let finalTotal = subtotal - discountAmount;
+
+
+            subDisplay.innerText = subtotal.toFixed(2);
+            discDisplay.innerText = discountAmount.toFixed(2);
+            totalDisplay.innerText = finalTotal.toFixed(2);
+        }
+
+
+
+        document.getElementById('addBtn').addEventListener('click', addItem);
+        document.getElementById('applyDiscountBtn').addEventListener('click', applyDiscount);
+
+    </script>
+</body>
+
+</html>
